@@ -3,3 +3,6 @@ release/
 .DS_Store
 node_modules/
 *.log
+*.zip
+*.p12
+*.pfx

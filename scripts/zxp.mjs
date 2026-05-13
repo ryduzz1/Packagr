@@ -9,10 +9,28 @@ const extensionDir = path.join(root, "dist", "Packagr");
 const releaseDir = path.join(root, "release");
 const signCmd = process.env.ZXP_SIGN_CMD || "/Users/ryder/Desktop/zxp-sign/ZXPSignCmd";
 const certPath = process.env.ZXP_CERT || path.join(root, "certs", "Packagr.p12");
-const password = process.env.ZXP_PASSWORD || "";
-const tsaUrl = process.env.ZXP_TSA_URL || "";
+const password = process.env.ZXP_PASSWORD;
+const tsaUrl = process.env.ZXP_TSA_URL;
+
+async function assertFile(filePath, label) {
+  try {
+    const stats = await fs.stat(filePath);
+    if (!stats.isFile()) {
+      throw new Error(`${label} is not a file: ${filePath}`);
+    }
+  } catch (error) {
+    throw new Error(`Missing ${label}: ${filePath}`);
+  }
+}
 
 async function main() {
+  if (!password) {
+    throw new Error("Missing ZXP_PASSWORD. Run with ZXP_PASSWORD=\"...\" npm run zxp.");
+  }
+
+  await assertFile(signCmd, "ZXPSignCmd");
+  await assertFile(certPath, "P12 certificate");
+
   const packageJson = JSON.parse(await fs.readFile(packagePath, "utf8"));
   const version = packageJson.version || "0.0.0";
   const outputPath = path.join(releaseDir, `Packagr-${version}.zxp`);
@@ -29,10 +47,6 @@ async function main() {
 
   await fs.mkdir(releaseDir, { recursive: true });
   await fs.rm(outputPath, { force: true });
-
-  if (!password) {
-    throw new Error("Set ZXP_PASSWORD before signing.");
-  }
 
   const args = ["-sign", extensionDir, outputPath, certPath, password];
   if (tsaUrl) {
