@@ -1,0 +1,17 @@
+{
+  "name": "packagr",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dockable Adobe After Effects CEP extension for organizing and packaging imported assets.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "clean": "node scripts/build.mjs --clean",
+    "dev": "node scripts/dev.mjs",
+    "install:cep": "node scripts/install-cep.mjs",
+    "package": "node scripts/package.mjs",
+    "zxp": "node scripts/zxp.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
